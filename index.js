@@ -1,7 +1,7 @@
 const Express = require('express');
 const CORS = require('cors');
 const DOT_ENV = require("dotenv").config();
-const { MongoClient, ServerApiVersion } = require('mongodb')
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb')
 
 
 const uri = process.env.DB_URL;
@@ -20,10 +20,31 @@ const run = async() => {
         const db = client.db("simpleCRUD");
         const users = db.collection("users");
 
+        // get all user (cURD ->R)
         app.get("/users", async(req, res) => {
             const cursor = await users.find();
             const result = await cursor.toArray();
             res.send(result);
+        });
+        // get single user (cURD ->R)
+        app.get("/users/:id", async(req, res) => {
+            const id = req.params.id
+            const singleuser = await users.findOne({ _id: new ObjectId(id) });
+            console.log(singleuser)
+            res.send({ singleuser: singleuser });
+        });
+        // delete single user (CURD ->R)
+        app.delete("/users/:id", async(req, res) => {
+            const id = req.params.id;
+            const singledelete = await users.deleteOne({ _id: new ObjectId(id) });
+            res.send(singledelete)
+        });
+
+        // add new user(CRUD->C)
+        app.post("/users", async(req, res) => {
+            const newuser = req.body
+            const ressult = await users.insertOne(newuser)
+            res.send(ressult);
         });
 
 
@@ -38,6 +59,7 @@ run().catch(console.dir);
 
 const app = Express();
 app.use(CORS());
+app.use(Express.json());
 
 
 const port = process.env.PORT || 4000;
