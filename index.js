@@ -26,14 +26,14 @@ const run = async() => {
             const result = await cursor.toArray();
             res.send(result);
         });
-        // get single user (cURD ->R)
+        // get single user (FURD ->R)
         app.get("/users/:id", async(req, res) => {
             const id = req.params.id
             const singleuser = await users.findOne({ _id: new ObjectId(id) });
             console.log(singleuser)
             res.send({ singleuser: singleuser });
         });
-        // delete single user (CURD ->R)
+        // delete single user (CURD ->D)
         app.delete("/users/:id", async(req, res) => {
             const id = req.params.id;
             const singledelete = await users.deleteOne({ _id: new ObjectId(id) });
@@ -46,6 +46,28 @@ const run = async() => {
             const ressult = await users.insertOne(newuser)
             res.send(ressult);
         });
+
+        // update single user(CRUD->U)
+        app.patch("/users/:id", async(req, res) => {
+            const userId = req.params.id;
+            const updateInfo = req.body;
+            const filter = {
+                _id: new ObjectId(userId)
+            };
+            const updateDoc = {
+                $set: {
+                    name: updateInfo.name,
+                    email: updateInfo.email,
+                    role: updateInfo.role,
+                }
+            };
+            const result = await users.updateOne(filter, updateDoc);
+            console.log(result);
+            res.send(result);
+
+
+
+        })
 
 
         await client.db("admin").command({ ping: 1 });
